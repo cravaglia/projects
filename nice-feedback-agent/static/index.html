@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NiCE Feedback Management Help Agent</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+
+    <header class="header">
+      <div class="header-logo">
+        <span class="logo-icon" aria-hidden="true">&#9881;</span>
+        <span class="logo-text">NiCE Feedback Management</span>
+      </div>
+      <span class="header-tagline">Help Agent</span>
+    </header>
+
+    <main class="chat-area" id="chatArea" role="log" aria-live="polite" aria-label="Chat conversation">
+      <!-- messages injected here by script.js -->
+      <div class="message assistant" id="welcomeMsg">
+        <div class="bubble">
+          Welcome to the NiCE Feedback Management Help Agent. How can I assist you today?
+        </div>
+      </div>
+    </main>
+
+    <footer class="input-area">
+      <form id="chatForm" autocomplete="off">
+        <label for="userInput" class="sr-only">Your question</label>
+        <textarea
+          id="userInput"
+          name="userInput"
+          placeholder="Ask a question about NiCE Feedback Management…"
+          rows="1"
+          aria-label="Your question"
+          required
+        ></textarea>
+        <button type="submit" id="sendBtn" aria-label="Send">
+          <span class="send-icon" aria-hidden="true">&#10148;</span>
+        </button>
+      </form>
+      <p class="disclaimer">
+        Answers are based on NiCE Feedback Management online help. Always verify with official documentation.
+      </p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
