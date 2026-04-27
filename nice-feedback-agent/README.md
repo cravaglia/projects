@@ -10,6 +10,7 @@ A conversational help agent that answers product questions about **NiCE Feedback
 - Professional, expert tone — no filler commentary
 - Falls back to a clear message when an answer cannot be found
 - Multi-turn conversation memory within a session
+- **RAG-style grounding**: crawls the live help site and injects relevant article content per query for accurate, up-to-date answers
 
 ## Requirements
 
@@ -48,15 +49,55 @@ A conversational help agent that answers product questions about **NiCE Feedback
    | `FLASK_DEBUG` | Set `true` for development hot-reload |
    | `PORT` | Server port (default: `5000`) |
 
-4. **Start the server**
+4. **Build the knowledge base** (recommended — see [Crawling the knowledgebase](#crawling-the-knowledgebase))
+
+   ```bash
+   python crawl.py
+   ```
+
+5. **Start the server**
 
    ```bash
    python app.py
    ```
 
-5. **Open the chat interface**
+6. **Open the chat interface**
 
    Navigate to [http://localhost:5000](http://localhost:5000) in your browser.
+
+## Crawling the knowledgebase
+
+The crawler starts at the NiCE Feedback Management overview page and follows all
+links up to **two levels deep**, staying strictly within the `/content/feedback/`
+path so that articles about other NICE products are never collected.
+
+```bash
+# Default: starts from the Feedback Management overview page
+python crawl.py
+
+# Custom options
+python crawl.py --start-url https://help.nice-incontact.com/content/feedback/feedbackmanagement.htm
+python crawl.py --output /path/to/knowledge_base.json
+python crawl.py --delay 1.0   # polite delay between requests (seconds)
+```
+
+The crawler writes `knowledge_base.json` in the project directory. This file is
+listed in `.gitignore` because it is a generated artifact — re-run the crawler
+any time the help site is updated.
+
+Once `knowledge_base.json` exists, the agent automatically loads it on startup.
+For each user query, the top-4 most relevant articles are retrieved by keyword
+scoring and injected into the model context as grounding material. The agent's
+answers are therefore based on the **actual text** of the help articles, not just
+the model's training data.
+
+### Why depth-2 only?
+
+The starting page links to all top-level section pages (depth 1). Those section
+pages link to every individual article in that section (depth 2). Going deeper
+would follow links within articles to other sections — and potentially to
+non-Feedback-Management content — so depth 2 captures the complete Feedback
+Management article set without over-crawling.
 
 ## Usage
 
@@ -74,10 +115,13 @@ Type any NiCE Feedback Management question in the chat box and press **Enter** (
 
 ```
 nice-feedback-agent/
-├── app.py              # Flask server — chat API endpoint
-├── system_prompt.py    # Agent persona, rules, and source knowledge base
+├── app.py              # Flask server — chat API endpoint with RAG injection
+├── crawl.py            # Knowledgebase crawler (depth-2, /content/feedback/ only)
+├── retriever.py        # Keyword-based article retriever and context formatter
+├── system_prompt.py    # Agent persona, rules, and fallback source list
 ├── requirements.txt    # Python dependencies
 ├── .env.example        # Environment variable template
+├── tests.py            # Unit tests for all modules
 └── static/
     ├── index.html      # Chat UI
     ├── style.css       # Styles
@@ -108,8 +152,30 @@ nice-feedback-agent/
 }
 ```
 
+### How RAG injection works
+
+```
+User query
+    │
+    ▼
+retriever.find_relevant_articles(query, top_n=4)
+    │  keyword-scores each article in knowledge_base.json
+    │  title matches count 3×; stop-words ignored
+    ▼
+Top-N articles → retriever.format_context_block(articles)
+    │
+    ▼
+Messages to OpenAI:
+  [system: base prompt + rules]
+  [system: relevant article content]   ← only present when KB is loaded
+  [... conversation history ...]
+  [user: question]
+```
+
 ## Customization
 
-- **System prompt / sources**: Edit `system_prompt.py` to add topics, update URLs, or adjust agent behavior.
+- **Crawler scope**: Change `CONTENT_PATH_PREFIX` in `crawl.py` if the URL structure changes.
+- **System prompt / sources**: Edit `system_prompt.py` to adjust agent rules or the fallback URL list.
 - **Model**: Change `OPENAI_MODEL` in `.env` to use a different OpenAI model.
 - **History depth**: Adjust `MAX_HISTORY` in `app.py` to control how many conversation turns the agent retains.
+- **Retrieval width**: Adjust `top_n` in the `find_relevant_articles` call in `app.py`.

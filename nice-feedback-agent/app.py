@@ -9,6 +9,7 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 from system_prompt import SYSTEM_PROMPT
+from retriever import find_relevant_articles, format_context_block
 
 load_dotenv()
 
@@ -75,11 +76,14 @@ def chat():
     # Trim to MAX_HISTORY most recent turns
     sanitized_history = sanitized_history[-(MAX_HISTORY * 2):]
 
-    messages = (
-        [{"role": "system", "content": SYSTEM_PROMPT}]
-        + sanitized_history
-        + [{"role": "user", "content": user_message}]
-    )
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+
+    # Inject relevant help-article content when the knowledge base is available
+    context_block = format_context_block(find_relevant_articles(user_message))
+    if context_block:
+        messages.append({"role": "system", "content": context_block})
+
+    messages += sanitized_history + [{"role": "user", "content": user_message}]
 
     try:
         response = get_client().chat.completions.create(

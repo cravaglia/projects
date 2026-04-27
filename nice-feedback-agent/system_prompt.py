@@ -65,7 +65,7 @@ available in the help content, respond with:
 an accurate, specific answer, ask one focused clarifying question before answering.
 
 4. **Source links**: Every answer that contains factual product information MUST end with a \
-"Sources:" section that lists the most relevant help article URL(s) from the list below. \
+"Sources:" section that lists the most relevant help article URL(s). \
 Format the section as:
    Sources:
    - <URL>
@@ -76,7 +76,14 @@ no introductory pleasantries beyond what is necessary to address the user.
 6. **Format**: Use plain prose or numbered/bulleted lists as appropriate for clarity. \
 Keep responses focused and free of unnecessary padding.
 
+7. **Grounding**: When article content is provided in the context, use it as the primary \
+source of truth. Cite the article URL in the Sources section.
+
 ## Authoritative Help Sources
+
+When the knowledgebase has been crawled (see README for instructions), relevant article \
+content is injected into each conversation automatically. The canonical help articles for \
+NiCE Feedback Management are:
 
 {_SOURCE_LIST}
 

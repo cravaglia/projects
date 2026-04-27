@@ -16,3 +16,6 @@ env/
 *.egg-info/
 dist/
 build/
+
+# Generated knowledge base (run crawl.py to produce this file)
+knowledge_base.json
