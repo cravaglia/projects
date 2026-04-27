@@ -1,0 +1,206 @@
+/* ── Reset & base ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+  font-size: 15px;
+  background: #f0f2f5;
+  color: #1a1a2e;
+}
+
+/* ── Screen-reader only ───────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+/* ── Shell ────────────────────────────────────────────────────────── */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 860px;
+  margin: 0 auto;
+  background: #ffffff;
+  box-shadow: 0 0 40px rgba(0,0,0,.12);
+}
+
+/* ── Header ───────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: #003b5c;       /* NICE brand dark blue */
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  font-size: 22px;
+}
+
+.logo-text {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+
+.header-tagline {
+  font-size: 13px;
+  opacity: .75;
+  font-style: italic;
+}
+
+/* ── Chat area ────────────────────────────────────────────────────── */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 24px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+
+/* ── Messages ─────────────────────────────────────────────────────── */
+.message {
+  display: flex;
+  max-width: 78%;
+}
+
+.message.user {
+  align-self: flex-end;
+}
+
+.message.assistant {
+  align-self: flex-start;
+}
+
+.bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message.user .bubble {
+  background: #003b5c;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.message.assistant .bubble {
+  background: #f1f3f6;
+  color: #1a1a2e;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+/* ── Typing indicator ─────────────────────────────────────────────── */
+.typing .bubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 14px 18px;
+}
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #8a9bb0;
+  animation: bounce 1.2s infinite;
+}
+
+.dot:nth-child(2) { animation-delay: .2s; }
+.dot:nth-child(3) { animation-delay: .4s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40%           { transform: translateY(-6px); }
+}
+
+/* ── Source links ─────────────────────────────────────────────────── */
+.bubble a {
+  color: #0057a8;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.bubble a:hover { color: #003b5c; }
+
+/* ── Error message ────────────────────────────────────────────────── */
+.message.error .bubble {
+  background: #fff0f0;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+}
+
+/* ── Input area ───────────────────────────────────────────────────── */
+.input-area {
+  flex-shrink: 0;
+  padding: 12px 24px 16px;
+  border-top: 1px solid #e4e7ec;
+  background: #ffffff;
+}
+
+#chatForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+#userInput {
+  flex: 1;
+  resize: none;
+  border: 1.5px solid #c5cdd6;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color .2s;
+  max-height: 120px;
+  overflow-y: auto;
+  color: #1a1a2e;
+}
+
+#userInput:focus { border-color: #003b5c; }
+
+#sendBtn {
+  flex-shrink: 0;
+  width: 42px; height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #003b5c;
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s, transform .1s;
+}
+
+#sendBtn:hover  { background: #005281; }
+#sendBtn:active { transform: scale(.94); }
+#sendBtn:disabled { background: #b0bec5; cursor: not-allowed; }
+
+.disclaimer {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: #8a9bb0;
+  text-align: center;
+}
